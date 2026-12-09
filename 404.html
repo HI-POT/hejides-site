@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hej, ideš?</title><link rel="stylesheet" href="/style.css">
+<style>
+.open{display:inline-block;margin:18px 0 6px;padding:14px 26px;border-radius:999px;background:#2F4BFF;color:#fff;font-weight:800;text-decoration:none}
+.hidden{display:none}
+</style></head>
+<body><main>
+<h1><span class="brand">Hej, ideš<b>?</b></span></h1>
+<!-- An invite link (hejides.sk/p/<id>): with the app installed, Android opens the app straight away; a link opened
+     inside another app (Teams, Messenger...) lands here, and the button hands it over to the app. -->
+<div id="invite" class="hidden">
+  <p id="lead"></p>
+  <a id="open" class="open" href="#"></a>
+  <p class="meta" id="noapp"></p>
+</div>
+<div id="missing" class="hidden">
+  <p id="gone"></p>
+  <p><a href="/" id="home"></a></p>
+</div>
+</main>
+<script>
+var sk = /^(sk|cs)/i.test(navigator.language || '');
+var T = sk
+  ? { lead: 'Niekto ťa volá na stretnutie v aplikácii Hej, ideš?', open: 'Otvoriť pozvánku', noapp: 'Aplikáciu ešte nemáš? Čoskoro bude na Google Play.', gone: 'Táto stránka neexistuje.', home: 'Na úvod' }
+  : { lead: 'Someone is asking you along in the Hej, ideš? app.', open: 'Open the invite', noapp: 'No app yet? It is coming to Google Play soon.', gone: 'This page does not exist.', home: 'Home' };
+var m = location.pathname.match(/^\/p\/([0-9a-f-]{36})\/?$/i);
+if (m) {
+  var id = m[1];
+  document.getElementById('lead').textContent = T.lead;
+  document.getElementById('noapp').textContent = T.noapp;
+  var a = document.getElementById('open');
+  a.textContent = T.open;
+  // Android: the app by its own link (hejides://p/<id>); without the app, this page stays.
+  a.href = /android/i.test(navigator.userAgent)
+    ? 'intent://p/' + id + '#Intent;scheme=hejides;package=sk.hejides.app;end'
+    : 'hejides://p/' + id;
+  document.getElementById('invite').className = '';
+} else {
+  document.getElementById('gone').textContent = T.gone;
+  document.getElementById('home').textContent = T.home;
+  document.getElementById('missing').className = '';
+}
+</script>
+</body></html>
