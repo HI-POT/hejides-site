@@ -1,18 +1,37 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hej, ideš?</title><link rel="stylesheet" href="/style.css">
+<meta name="robots" content="noindex">
+<title>Hej, ideš? · Pozvánka</title>
+<meta property="og:title" content="Hej, ideš? · Pozvánka">
+<meta property="og:description" content="Hej, ideš? · hejides.sk">
+<meta property="og:site_name" content="Hej, ideš?">
+<link rel="stylesheet" href="/style.css">
 <style>
-.open{display:inline-block;margin:18px 0 6px;padding:14px 26px;border-radius:999px;background:#2F4BFF;color:#fff;font-weight:800;text-decoration:none}
+.open{display:inline-block;margin:18px 0 6px;padding:14px 30px;border-radius:999px;background:#2F4BFF;color:#fff;font-weight:800;font-size:19px;text-decoration:none}
 .hidden{display:none}
+.card{background:#151A33;border-radius:22px;padding:22px 22px 18px;margin:18px 0 6px}
+.ask{font-size:23px;line-height:1.3;font-weight:800;margin:0 0 12px;overflow-wrap:anywhere}
+.ask .b{color:#2F4BFF}
+.row{margin:4px 0;font-size:16px}
+.mark{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:#F2994A;color:#0B0E1F;font-size:13px;font-weight:700}
+.foot{margin-top:26px}
 </style></head>
 <body><main>
-<h1><span class="brand">Hej, ideš<b>?</b></span></h1>
-<!-- An invite link (hejides.sk/p/<id>): with the app installed, Android opens the app straight away; a link opened
-     inside another app (Teams, Messenger...) lands here, and the button hands it over to the app. -->
+<h1><a class="brand" href="/" id="brand">Hej, ideš<b>?</b></a></h1>
+<!-- An invite link (hejides.sk/p/<code> or the older /p/<id>): with the app installed, Android opens the app
+     straight away; otherwise the page shows the invite's public face (public.invite_public: no place, no faces,
+     no people) and the button hands it over to the app. -->
 <div id="invite" class="hidden">
-  <p id="lead"></p>
+  <div class="card hidden" id="card">
+    <p class="ask" id="ask"></p>
+    <p class="row" id="when"></p>
+    <p class="row" id="seats"></p>
+    <p class="row"><span id="host"></span><span class="mark hidden" id="demo"></span></p>
+  </div>
+  <p id="lead" class="hidden"></p>
   <a id="open" class="open" href="#"></a>
   <p class="meta" id="noapp"></p>
+  <p class="meta foot hidden" id="foot"></p>
 </div>
 <div id="missing" class="hidden">
   <p id="gone"></p>
@@ -20,26 +39,85 @@
 </div>
 </main>
 <script>
-var sk = /^(sk|cs)/i.test(navigator.language || '');
-var T = sk
-  ? { lead: 'Niekto ťa volá na stretnutie v aplikácii Hej, ideš?', open: 'Otvoriť pozvánku', noapp: 'Aplikáciu ešte nemáš? Čoskoro bude na Google Play.', gone: 'Táto stránka neexistuje.', home: 'Na úvod' }
-  : { lead: 'Someone is asking you along in the Hej, ideš? app.', open: 'Open the invite', noapp: 'No app yet? It is coming to Google Play soon.', gone: 'This page does not exist.', home: 'Home' };
-var m = location.pathname.match(/^\/p\/([0-9a-f-]{36})\/?$/i);
+// The server's public read of one invite: anyone may call it with the site's publishable key (public by design).
+var API = 'https://kawgezhbglugsjyydfth.supabase.co/rest/v1/rpc/invite_public';
+var KEY = 'sb_publishable_8EAU2yNsE6kBXNAcm8TBBA_iZIjnETi';
+// The app's name, its "Ideš?" button and this page's words, in all 23 languages of the app.
+var B = { sk: 'Hej, ideš?', cs: 'Hej, jdeš?', pl: 'Hej, idziesz?', en: 'Hey, you in?', hu: 'Hé, jössz?', de: 'Hey, dabei?', uk: 'Хей, йдеш?', fr: 'Hé, tu viens ?', it: 'Ehi, vieni?', es: 'Oye, ¿te apuntas?', pt: 'Ei, alinhas?', nl: 'Hé, ga je mee?', ro: 'Hei, vii?', bg: 'Хей, идваш ли?', hr: 'Hej, ideš?', sl: 'Hej, greš?', el: 'Έι, έρχεσαι;', da: 'Hej, skal du med?', sv: 'Hej, ska du med?', fi: 'Hei, lähdetkö?', et: 'Hei, tuled ka?', lv: 'Čau, nāksi?', lt: 'Labas, eisi?' };
+// [go, lead, noapp, only, going, free, host, demo, foot, gone, home]
+var W = {
+  sk: ['Ideš?', 'Pozvánka v appke', 'Appka je zatiaľ len pre pozvaných.', 'Táto pozvánka je len v appke.', 'Idú', 'Voľné miesta', 'Pozýva', 'ukážka', 'Na webe len názov, deň, mesto, voľné miesta a krstné meno toho, kto pozýva. Presné miesto a ľudia až v appke.', 'Táto stránka neexistuje.', 'Na úvod'],
+  cs: ['Jdeš?', 'Pozvánka v appce', 'Appka je zatím jen pro pozvané.', 'Tahle pozvánka je jen v appce.', 'Jdou', 'Volná místa', 'Zve', 'ukázka', 'Na webu jen název, den, město, volná místa a křestní jméno toho, kdo zve. Přesné místo a lidé až v appce.', 'Tahle stránka neexistuje.', 'Na úvod'],
+  pl: ['Idziesz?', 'Zaproszenie w aplikacji', 'Aplikacja jest na razie tylko dla zaproszonych.', 'To zaproszenie jest tylko w aplikacji.', 'Idą', 'Wolne miejsca', 'Zaprasza', 'próbka', 'W sieci tylko tytuł, dzień, miasto, wolne miejsca i imię zapraszającego. Dokładne miejsce i ludzie tylko w aplikacji.', 'Ta strona nie istnieje.', 'Strona główna'],
+  en: ['You in?', 'An invite in the app', 'The app is invite-only for now.', 'This invite is only in the app.', 'Going', 'Places left', 'Invited by', 'sample', 'On the web only the title, day, town, places left and the first name of who invites. The exact place and the people only in the app.', 'This page does not exist.', 'Home'],
+  hu: ['Jössz?', 'Meghívás az appban', 'Az app egyelőre csak meghívottaknak szól.', 'Ez a meghívás csak az appban látható.', 'Jönnek', 'Szabad helyek', 'Meghív', 'minta', 'A weben csak a cím, a nap, a város, a szabad helyek és a meghívó keresztneve. A pontos hely és az emberek csak az appban.', 'Ez az oldal nem létezik.', 'Kezdőlap'],
+  de: ['Dabei?', 'Eine Einladung in der App', 'Die App gibt es vorerst nur auf Einladung.', 'Diese Einladung gibt es nur in der App.', 'Dabei', 'Freie Plätze', 'Lädt ein', 'Beispiel', 'Im Web nur Titel, Tag, Stadt, freie Plätze und der Vorname der einladenden Person. Genauer Ort und Leute nur in der App.', 'Diese Seite gibt es nicht.', 'Startseite'],
+  uk: ['Йдеш?', 'Запрошення в застосунку', 'Застосунок поки що лише для запрошених.', 'Це запрошення є лише в застосунку.', 'Йдуть', 'Вільні місця', 'Запрошує', 'зразок', 'В мережі лише назва, день, місто, вільні місця й ім’я того, хто запрошує. Точне місце й люди — лише в застосунку.', 'Такої сторінки немає.', 'На головну'],
+  fr: ['Tu viens ?', 'Une invitation dans l’appli', 'L’appli est pour l’instant sur invitation.', 'Cette invitation n’est que dans l’appli.', 'Viennent', 'Places libres', 'Invite', 'exemple', 'Sur le web, seulement le titre, le jour, la ville, les places libres et le prénom de qui invite. Le lieu exact et les personnes seulement dans l’appli.', 'Cette page n’existe pas.', 'Accueil'],
+  it: ['Vieni?', 'Un invito nell’app', 'Per ora l’app è solo su invito.', 'Questo invito è solo nell’app.', 'Vengono', 'Posti liberi', 'Invita', 'esempio', 'Sul web solo titolo, giorno, città, posti liberi e il nome di chi invita. Il luogo esatto e le persone solo nell’app.', 'Questa pagina non esiste.', 'Home'],
+  es: ['¿Te apuntas?', 'Una invitación en la app', 'Por ahora la app es solo con invitación.', 'Esta invitación solo está en la app.', 'Van', 'Plazas libres', 'Invita', 'muestra', 'En la web solo el título, el día, la ciudad, las plazas libres y el nombre de quien invita. El lugar exacto y la gente solo en la app.', 'Esta página no existe.', 'Inicio'],
+  pt: ['Alinhas?', 'Um convite na app', 'Para já a app é só por convite.', 'Este convite só está na app.', 'Vão', 'Lugares livres', 'Convida', 'exemplo', 'Na web só o título, o dia, a cidade, os lugares livres e o nome próprio de quem convida. O local exato e as pessoas só na app.', 'Esta página não existe.', 'Início'],
+  nl: ['Ga je mee?', 'Een uitnodiging in de app', 'De app is voorlopig alleen op uitnodiging.', 'Deze uitnodiging staat alleen in de app.', 'Gaan', 'Vrije plekken', 'Nodigt uit', 'voorbeeld', 'Op het web alleen titel, dag, plaats, vrije plekken en de voornaam van wie uitnodigt. De precieze plek en de mensen alleen in de app.', 'Deze pagina bestaat niet.', 'Start'],
+  ro: ['Vii?', 'O invitație în aplicație', 'Deocamdată aplicația e doar pe bază de invitație.', 'Această invitație e doar în aplicație.', 'Merg', 'Locuri libere', 'Invită', 'exemplu', 'Pe web doar titlul, ziua, orașul, locurile libere și prenumele celui care invită. Locul exact și oamenii doar în aplicație.', 'Pagina nu există.', 'Acasă'],
+  bg: ['Идваш ли?', 'Покана в приложението', 'Засега приложението е само с покана.', 'Тази покана е само в приложението.', 'Идват', 'Свободни места', 'Кани', 'пример', 'В мрежата само заглавие, ден, град, свободни места и малкото име на поканилия. Точното място и хората само в приложението.', 'Тази страница не съществува.', 'Начало'],
+  hr: ['Ideš?', 'Poziv u aplikaciji', 'Aplikacija je zasad samo za pozvane.', 'Ovaj poziv je samo u aplikaciji.', 'Idu', 'Slobodna mjesta', 'Poziva', 'primjer', 'Na webu samo naslov, dan, grad, slobodna mjesta i ime onoga tko poziva. Točno mjesto i ljudi samo u aplikaciji.', 'Ova stranica ne postoji.', 'Početna'],
+  sl: ['Greš?', 'Povabilo v aplikaciji', 'Aplikacija je zaenkrat samo za povabljene.', 'To povabilo je samo v aplikaciji.', 'Gredo', 'Prosta mesta', 'Vabi', 'primer', 'Na spletu samo naslov, dan, mesto, prosta mesta in ime tistega, ki vabi. Natančen kraj in ljudje samo v aplikaciji.', 'Ta stran ne obstaja.', 'Domov'],
+  el: ['Έρχεσαι;', 'Πρόσκληση στην εφαρμογή', 'Προς το παρόν η εφαρμογή είναι μόνο με πρόσκληση.', 'Αυτή η πρόσκληση υπάρχει μόνο στην εφαρμογή.', 'Έρχονται', 'Ελεύθερες θέσεις', 'Προσκαλεί', 'δείγμα', 'Στο web μόνο τίτλος, μέρα, πόλη, ελεύθερες θέσεις και το μικρό όνομα του οργανωτή. Το ακριβές μέρος και οι άνθρωποι μόνο στην εφαρμογή.', 'Η σελίδα δεν υπάρχει.', 'Αρχική'],
+  da: ['Skal du med?', 'En invitation i appen', 'Appen er indtil videre kun for inviterede.', 'Denne invitation findes kun i appen.', 'Med', 'Ledige pladser', 'Inviterer', 'eksempel', 'På nettet kun titel, dag, by, ledige pladser og fornavnet på den, der inviterer. Det præcise sted og folkene kun i appen.', 'Siden findes ikke.', 'Forside'],
+  sv: ['Ska du med?', 'En inbjudan i appen', 'Appen är tills vidare bara för inbjudna.', 'Den här inbjudan finns bara i appen.', 'Med', 'Lediga platser', 'Bjuder in', 'exempel', 'På webben bara titel, dag, ort, lediga platser och förnamnet på den som bjuder in. Den exakta platsen och folket bara i appen.', 'Sidan finns inte.', 'Start'],
+  fi: ['Lähdetkö?', 'Kutsu sovelluksessa', 'Sovellus on toistaiseksi vain kutsutuille.', 'Tämä kutsu on vain sovelluksessa.', 'Lähtee', 'Vapaita paikkoja', 'Kutsuu', 'esimerkki', 'Verkossa vain otsikko, päivä, kaupunki, vapaat paikat ja kutsujan etunimi. Tarkka paikka ja ihmiset vain sovelluksessa.', 'Sivua ei ole.', 'Etusivu'],
+  et: ['Tuled?', 'Kutse äpis', 'Äpp on praegu ainult kutsututele.', 'See kutse on ainult äpis.', 'Tulevad', 'Vabu kohti', 'Kutsub', 'näidis', 'Veebis ainult pealkiri, päev, linn, vabad kohad ja kutsuja eesnimi. Täpne koht ja inimesed ainult äpis.', 'Seda lehte ei ole.', 'Avaleht'],
+  lv: ['Nāksi?', 'Ielūgums lietotnē', 'Lietotne pagaidām ir tikai ielūgtajiem.', 'Šis ielūgums ir tikai lietotnē.', 'Nāk', 'Brīvas vietas', 'Aicina', 'paraugs', 'Tīmeklī tikai nosaukums, diena, pilsēta, brīvās vietas un aicinātāja vārds. Precīza vieta un cilvēki tikai lietotnē.', 'Šādas lapas nav.', 'Sākums'],
+  lt: ['Eisi?', 'Kvietimas programėlėje', 'Kol kas programėlė tik pakviestiesiems.', 'Šis kvietimas yra tik programėlėje.', 'Eina', 'Laisvos vietos', 'Kviečia', 'pavyzdys', 'Internete tik pavadinimas, diena, miestas, laisvos vietos ir kviečiančiojo vardas. Tiksli vieta ir žmonės tik programėlėje.', 'Šio puslapio nėra.', 'Pradžia']
+};
+var lang = 'en';
+(navigator.languages || [navigator.language || '']).some(function (l) { var k = String(l).slice(0, 2).toLowerCase(); if (W[k]) { lang = k; return true; } });
+var t = W[lang];
+document.documentElement.lang = lang;
+var $ = function (id) { return document.getElementById(id); };
+var show = function (id) { $(id).className = $(id).className.replace(/\s*hidden/, ''); };
+$('brand').firstChild.nodeValue = B[lang].replace(/[?;]$/, '');
+$('brand').lastChild.textContent = /;$/.test(B[lang]) ? ';' : '?';
+
+// Six letters and digits, or the older id.
+var m = location.pathname.match(/^\/p\/([a-hjkmnp-z2-9]{6}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
 if (m) {
-  var id = m[1];
-  document.getElementById('lead').textContent = T.lead;
-  document.getElementById('noapp').textContent = T.noapp;
-  var a = document.getElementById('open');
-  a.textContent = T.open;
-  // Android: the app by its own link (hejides://p/<id>); without the app, this page stays.
+  var key = m[1].toLowerCase();
+  var a = $('open');
+  a.textContent = t[0];
+  // Android: the app by its own link (hejides://p/<key>); without the app, this page stays.
   a.href = /android/i.test(navigator.userAgent)
-    ? 'intent://p/' + id + '#Intent;scheme=hejides;package=sk.hejides.app;end'
-    : 'hejides://p/' + id;
-  document.getElementById('invite').className = '';
+    ? 'intent://p/' + key + '#Intent;scheme=hejides;package=sk.hejides.app;end'
+    : 'hejides://p/' + key;
+  $('noapp').textContent = t[2];
+  show('invite');
+  var plain = function (line) { $("lead").textContent = line; show("lead"); };
+  fetch(API, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) })
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (i) {
+      if (!i || !i.id) { plain(t[3]); return; }
+      var il = B[i.lang] ? i.lang : lang;
+      var ask = $('ask');
+      ask.lang = il;
+      var b = document.createElement('span'); b.className = 'b'; b.textContent = B[il] + ' ';
+      var q = String(i.ask || '');
+      ask.appendChild(b); ask.appendChild(document.createTextNode(q.charAt(0).toUpperCase() + q.slice(1)));
+      // The organiser's own wall clock: the same numbers whatever the reader's time zone.
+      var d = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(i.day || '');
+      var when = d ? new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
+        .format(new Date(+d[1], d[2] - 1, +d[3], +d[4], +d[5])) : '';
+      $('when').textContent = [when, i.town].filter(Boolean).join(' · ');
+      $('seats').textContent = t[4] + ': ' + (i.going | 0) + ' · ' + t[5] + ': ' + (i.free | 0);
+      $('host').textContent = t[6] + ': ' + (i.host || '');
+      if (i.demo) { $('demo').textContent = t[7]; show('demo'); }
+      $('foot').textContent = t[8];
+      show('card'); show('foot');
+    })
+    .catch(function () { plain(t[1] + ' ' + B[lang]); });
 } else {
-  document.getElementById('gone').textContent = T.gone;
-  document.getElementById('home').textContent = T.home;
-  document.getElementById('missing').className = '';
+  $('gone').textContent = t[9];
+  $('home').textContent = t[10];
+  show('missing');
 }
 </script>
 </body></html>
