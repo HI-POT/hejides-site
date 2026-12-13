@@ -1,0 +1,4 @@
+Contact: mailto:security@hejides.sk
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: sk, en
+Canonical: https://hejides.sk/.well-known/security.txt
