@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "sk.hejides.app",
+      "sha256_cert_fingerprints": ["F1:3B:64:0B:7E:53:ED:14:0F:17:57:48:D2:9B:92:D1:09:D8:29:1C:36:6D:47:3F:39:CC:93:51:62:AB:1C:96"]
+    }
+  }
+]
