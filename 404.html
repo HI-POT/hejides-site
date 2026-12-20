@@ -87,8 +87,8 @@ var show = function (id) { $(id).className = $(id).className.replace(/\s*hidden/
 $('brand').firstChild.nodeValue = B[lang].replace(/[?;]$/, '');
 $('brand').lastChild.textContent = /;$/.test(B[lang]) ? ';' : '?';
 
-// Six letters and digits, or the older id.
-var m = location.pathname.match(/^\/p\/([a-hjkmnp-z2-9]{6}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
+// Six letters and digits, or the older id; eight are a person's own QR (opens the app, nothing to show here).
+var m = location.pathname.match(/^\/p\/([a-hjkmnp-z2-9]{6}|[a-hjkmnp-z2-9]{8}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
 if (m) {
   var key = m[1].toLowerCase();
   var a = $('open');
@@ -115,6 +115,8 @@ if (m) {
     };
     document.body.appendChild(s);
   };
+  // A person's QR: only the button to the app, which makes the two friends; nothing about the person on the web.
+  if (key.length === 8) { /* the button and the no-app line are shown */ } else
   fetch(API, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) })
     .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
     .then(function (i) {
