@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Partnerské miesto – Hej, ideš?</title><link rel="stylesheet" href="/style.css">
+<style>table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:10px 0;border-bottom:1px solid #23284a}th{color:#9AA0C3;font-size:14px;font-weight:600}td+td,th+th{text-align:right}.big{font-size:44px;font-weight:800;line-height:1.1;margin:6px 0}</style></head>
+<body><main>
+<nav><a class="brand" href="/">Hej, ideš<b>?</b></a></nav>
+<h1 id="name"></h1>
+<p id="say" class="meta"></p>
+<div id="body" hidden>
+<h2 id="nowh"></h2><p id="now" class="big"></p><p id="nown" class="meta"></p>
+<table><thead><tr><th id="c1"></th><th id="c2"></th><th id="c3"></th></tr></thead><tbody id="rows"></tbody></table>
+<p id="how"></p><p id="rank"></p>
+</div>
+</main>
+<script>
+// The page of one partner place: whoever has its secret link. The key stands after "#", so it is never in an address a
+// server writes down. Only sums: no names, and one or two guests are not said as a number.
+var SK = /^(sk|cs)/i.test(navigator.language || 'sk');
+var T = SK ? { load: 'Načítavam…', bad: 'Tento odkaz neplatí. Napíš nám na team@hejides.sk.', down: 'Náš server teraz neodpovedá. Skús to neskôr.', title: 'Partnerské miesto',
+  now: 'Hostia tento mesiac', to: 'Do', none: 'Prvý celý týždeň ešte neskončil.', few: 'menej ako 3', month: 'Mesiac', guests: 'Hostia', pay: 'Spolu', free: 'zadarmo', empty: 'Zatiaľ žiadny uzavretý mesiac.', paused: 'pozastavené',
+  how: 'Hosť je človek, ktorý na stretnutí pri stole ťukol v appke „Som tu“ a jeho telefón bol pri podniku. Jeden človek sa počíta raz za deň, a len keď prišli aspoň dvaja. Menej ako 3 hostí za mesiac neúčtujeme a mená neukazujeme.',
+  founding: 'Ste zakladajúce miesto: natrvalo zadarmo.', deal: function (a, b) { return 'Cena: ' + a + ' za hosťa, najviac ' + b + ' za mesiac.'; },
+  rank: 'Poradie pozvánok v appke sa nedá kúpiť.' }
+ : { load: 'Loading…', bad: 'This link does not work. Write to us at team@hejides.sk.', down: 'Our server is not answering. Try again later.', title: 'Partner place',
+  now: 'Guests this month', to: 'Up to', none: 'The first whole week is not over yet.', few: 'fewer than 3', month: 'Month', guests: 'Guests', pay: 'Total', free: 'free', empty: 'No closed month yet.', paused: 'paused',
+  how: 'A guest is somebody who tapped “I’m here” in the app at a meetup, with their phone at your place. One person counts once a day, and only when at least two came. Fewer than 3 guests in a month are not billed, and we show no names.',
+  founding: 'You are a founding place: free for good.', deal: function (a, b) { return 'Price: ' + a + ' a guest, at most ' + b + ' a month.'; },
+  rank: 'A better place in the app’s list cannot be bought.' };
+var L = SK ? 'sk' : 'en';
+document.documentElement.lang = L; document.title = T.title + ' – Hej, ideš?';
+var $ = function (id) { return document.getElementById(id); };
+var put = function (id, text) { $(id).textContent = text; };
+var euro = function (c) { return (c / 100).toLocaleString(L, { style: 'currency', currency: 'EUR' }); };
+var date = function (d, o) { o.timeZone = 'UTC'; return new Date(d).toLocaleDateString(L, o); };
+var money = function (m) { return m.free ? T.free : euro(m.cents); };
+put('name', T.title); put('say', T.load);
+function load() {
+  var key = location.hash.slice(1);
+  if (!/^[0-9a-f]{64}$/.test(key)) { put('say', T.bad); return; }
+  fetch('https://kawgezhbglugsjyydfth.supabase.co/rest/v1/rpc/place_page', { method: 'POST',
+    headers: { apikey: 'sb_publishable_8EAU2yNsE6kBXNAcm8TBBA_iZIjnETi', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key })
+  }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (p) {
+    if (!p) { put('say', T.bad); return; }
+    put('name', p.name); put('say', T.title + (p.town ? ' · ' + p.town : '') + (p.paused ? ' · ' + T.paused : ''));
+    put('nowh', T.now); put('now', p.now.to ? (p.now.few ? T.few : String(p.now.guests)) : '–');
+    put('nown', p.now.to ? T.to + ' ' + date(p.now.to, { day: 'numeric', month: 'long' }) + ' · ' + money(p.now) : T.none);
+    put('c1', T.month); put('c2', T.guests); put('c3', T.pay);
+    $('rows').textContent = '';
+    (p.months.length ? p.months : [null]).forEach(function (m) {
+      var tr = document.createElement('tr');
+      (m ? [date(m.month, { month: 'long', year: 'numeric' }), m.few ? T.few : String(m.guests), money(m)] : [T.empty, '', '']).forEach(function (x) { var td = document.createElement('td'); td.textContent = x; tr.appendChild(td); });
+      $('rows').appendChild(tr);
+    });
+    put('how', T.how + ' ' + (p.founding ? T.founding : T.deal(euro(p.guest_cents), euro(p.month_cents)))); put('rank', T.rank);
+    $('body').hidden = false;
+  }).catch(function () { put('say', T.down); });
+}
+window.addEventListener('hashchange', load); load();
+</script>
+</body></html>

@@ -15,6 +15,13 @@
 .row{margin:4px 0;font-size:16px}
 .mark{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:#F2994A;color:#0B0E1F;font-size:13px;font-weight:700}
 .foot{margin-top:26px}
+#guest button{font:inherit;border-radius:999px;cursor:pointer}
+#guest .plain{display:block;margin:8px 0;padding:10px 20px;background:none;color:inherit;border:1px solid #39406A}
+#guest .go{display:block;margin:12px 0;padding:14px 30px;border:0;background:#27AE60;color:#0B0E1F;font-weight:800;font-size:19px}
+#guest button:disabled{opacity:.5}
+#guest .name{display:block;box-sizing:border-box;width:100%;max-width:320px;margin:12px 0;padding:13px 16px;font:inherit;font-size:17px;border-radius:14px;border:1px solid #39406A;background:#151A33;color:inherit}
+#guest .tick{display:block;padding:8px 0;font-size:16px}
+#guest .tick input{width:20px;height:20px;vertical-align:-4px}
 </style></head>
 <body><main>
 <h1><a class="brand" href="/" id="brand">Hej, ideš<b>?</b></a></h1>
@@ -31,6 +38,7 @@
   <p id="lead" class="hidden"></p>
   <a id="open" class="open" href="#"></a>
   <p class="meta" id="noapp"></p>
+  <div id="guest"></div>
   <p class="meta foot hidden" id="foot"></p>
 </div>
 <div id="missing" class="hidden">
@@ -92,9 +100,25 @@ if (m) {
   $('noapp').textContent = t[2];
   show('invite');
   var plain = function (line) { $("lead").textContent = line; show("lead"); };
+  // Answering without the app (guest.js): only where the organiser has switched it on, or this browser has answered.
+  var guest = function (i) {
+    var had = null;
+    try { had = localStorage.getItem('hej-guest-' + key); } catch (e) { /* private window */ }
+    if (!(i && i.web) && !had) return;
+    var s = document.createElement('script');
+    s.src = '/guest.js';
+    s.onload = function () {
+      window.hejGuest({ key: key, lang: lang, title: String(i && i.ask || 'Hej, ideš?'), open: !!(i && i.web), box: $('guest'), call: function (fn, args) {
+        return fetch(API.replace('invite_public', fn), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) })
+          .then(function (r) { return r.text().then(function (b) { var j = b ? JSON.parse(b) : null; if (!r.ok) throw (j && j.message) || 'error'; return j; }); });
+      } });
+    };
+    document.body.appendChild(s);
+  };
   fetch(API, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) })
     .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
     .then(function (i) {
+      guest(i);
       if (!i || !i.id) { plain(t[3]); return; }
       var il = B[i.lang] ? i.lang : lang;
       var ask = $('ask');
