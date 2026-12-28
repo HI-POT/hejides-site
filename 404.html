@@ -50,8 +50,8 @@
 // The server's public read of one invite: anyone may call it with the site's publishable key (public by design).
 var API = 'https://kawgezhbglugsjyydfth.supabase.co/rest/v1/rpc/invite_public';
 var KEY = 'sb_publishable_8EAU2yNsE6kBXNAcm8TBBA_iZIjnETi';
-// The app's name, its "Ideš?" button and this page's words, in all 29 languages of the app.
-var B = { sk: 'Hej, ideš?', cs: 'Hej, jdeš?', pl: 'Hej, idziesz?', en: 'Hey, you in?', hu: 'Hé, jössz?', de: 'Hey, dabei?', uk: 'Хей, йдеш?', fr: 'Hé, tu viens ?', it: 'Ehi, vieni?', es: 'Oye, ¿te apuntas?', pt: 'Ei, alinhas?', nl: 'Hé, ga je mee?', ro: 'Hei, vii?', bg: 'Хей, идваш ли?', hr: 'Hej, ideš?', sl: 'Hej, greš?', el: 'Έι, έρχεσαι;', da: 'Hej, skal du med?', sv: 'Hej, ska du med?', fi: 'Hei, lähdetkö?', et: 'Hei, tuled ka?', lv: 'Čau, nāksi?', lt: 'Labas, eisi?', no: 'Hei, blir du med?', sr: 'Hej, ideš?', bs: 'Hej, ideš?', mk: 'Еј, доаѓаш?', sq: 'Hej, a vjen?', tr: 'Hey, geliyor musun?' };
+// The app's name, its "Ideš?" button and this page's words, in all 30 languages of the app.
+var B = { sk: 'Hej, ideš?', cs: 'Hej, jdeš?', pl: 'Hej, idziesz?', en: 'Hey, you in?', hu: 'Hé, jössz?', de: 'Hey, dabei?', uk: 'Хей, йдеш?', fr: 'Hé, tu viens ?', it: 'Ehi, vieni?', es: 'Oye, ¿te apuntas?', pt: 'Ei, alinhas?', nl: 'Hé, ga je mee?', ro: 'Hei, vii?', bg: 'Хей, идваш ли?', hr: 'Hej, ideš?', sl: 'Hej, greš?', el: 'Έι, έρχεσαι;', da: 'Hej, skal du med?', sv: 'Hej, ska du med?', fi: 'Hei, lähdetkö?', et: 'Hei, tuled ka?', lv: 'Čau, nāksi?', lt: 'Labas, eisi?', no: 'Hei, blir du med?', sr: 'Hej, ideš?', bs: 'Hej, ideš?', mk: 'Еј, доаѓаш?', sq: 'Hej, a vjen?', tr: 'Hey, geliyor musun?', ru: 'Хей, идёшь?' };
 // [go, lead, noapp, only, going, free, host, demo, foot, gone, home]
 var W = {
   sk: ['Ideš?', 'Pozvánka v appke', 'Appka je zatiaľ len pre pozvaných.', 'Táto pozvánka je len v appke.', 'Idú', 'Voľné miesta', 'Pozýva', 'ukážka', 'Na webe len názov, deň, mesto, voľné miesta a krstné meno toho, kto pozýva. Presné miesto a ľudia až v appke.', 'Táto stránka neexistuje.', 'Na úvod'],
@@ -67,6 +67,7 @@ var W = {
   pt: ['Alinhas?', 'Um convite na app', 'Para já a app é só por convite.', 'Este convite só está na app.', 'Vão', 'Lugares livres', 'Convida', 'exemplo', 'Na web só o título, o dia, a cidade, os lugares livres e o nome próprio de quem convida. O local exato e as pessoas só na app.', 'Esta página não existe.', 'Início'],
   nl: ['Ga je mee?', 'Een uitnodiging in de app', 'De app is voorlopig alleen op uitnodiging.', 'Deze uitnodiging staat alleen in de app.', 'Gaan', 'Vrije plekken', 'Nodigt uit', 'voorbeeld', 'Op het web alleen titel, dag, plaats, vrije plekken en de voornaam van wie uitnodigt. De precieze plek en de mensen alleen in de app.', 'Deze pagina bestaat niet.', 'Start'],
   ro: ['Vii?', 'O invitație în aplicație', 'Deocamdată aplicația e doar pe bază de invitație.', 'Această invitație e doar în aplicație.', 'Merg', 'Locuri libere', 'Invită', 'exemplu', 'Pe web doar titlul, ziua, orașul, locurile libere și prenumele celui care invită. Locul exact și oamenii doar în aplicație.', 'Pagina nu există.', 'Acasă'],
+  ru: ['Идёшь?', 'Приглашение в приложении', 'Пока приложение только по приглашениям.', 'Это приглашение есть только в приложении.', 'Идут', 'Свободные места', 'Приглашает', 'пример', 'В интернете только название, день, город, свободные места и имя того, кто приглашает. Точное место и люди только в приложении.', 'Такой страницы нет.', 'На главную'],
   bg: ['Идваш ли?', 'Покана в приложението', 'Засега приложението е само с покана.', 'Тази покана е само в приложението.', 'Идват', 'Свободни места', 'Кани', 'пример', 'В мрежата само заглавие, ден, град, свободни места и малкото име на поканилия. Точното място и хората само в приложението.', 'Тази страница не съществува.', 'Начало'],
   hr: ['Ideš?', 'Poziv u aplikaciji', 'Aplikacija je zasad samo za pozvane.', 'Ovaj poziv je samo u aplikaciji.', 'Idu', 'Slobodna mjesta', 'Poziva', 'primjer', 'Na webu samo naslov, dan, grad, slobodna mjesta i ime onoga tko poziva. Točno mjesto i ljudi samo u aplikaciji.', 'Ova stranica ne postoji.', 'Početna'],
   sl: ['Greš?', 'Povabilo v aplikaciji', 'Aplikacija je zaenkrat samo za povabljene.', 'To povabilo je samo v aplikaciji.', 'Gredo', 'Prosta mesta', 'Vabi', 'primer', 'Na spletu samo naslov, dan, mesto, prosta mesta in ime tistega, ki vabi. Natančen kraj in ljudje samo v aplikaciji.', 'Ta stran ne obstaja.', 'Domov'],
@@ -93,8 +94,9 @@ var show = function (id) { $(id).className = $(id).className.replace(/\s*hidden/
 $('brand').firstChild.nodeValue = B[lang].replace(/[?;]$/, '');
 $('brand').lastChild.textContent = /;$/.test(B[lang]) ? ';' : '?';
 
-// Six letters and digits, or the older id; eight are a person's own QR (opens the app, nothing to show here).
-var m = location.pathname.match(/^\/p\/([a-hjkmnp-z2-9]{6}|[a-hjkmnp-z2-9]{8}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
+// Six letters and digits, or the older id; seven are a wish somebody shared; eight are a person's own QR (opens the app,
+// nothing to show here).
+var m = location.pathname.match(/^\/p\/([a-hjkmnp-z2-9]{6,8}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
 if (m) {
   var key = m[1].toLowerCase();
   var a = $('open');
@@ -123,6 +125,23 @@ if (m) {
   };
   // A person's QR: only the button to the app, which makes the two friends; nothing about the person on the web.
   if (key.length === 8) { /* the button and the no-app line are shown */ } else
+  // A shared wish: what they'd like to do, when, the town and the first name, in the reader's language (/wish/<language>.json).
+  if (key.length === 7) {
+    Promise.all([
+      fetch(API.replace('invite_public', 'wish_public'), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }),
+      fetch('/wish/' + lang + '.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }),
+    ]).then(function (got) {
+      var w = got[0], say = got[1];
+      if (!w || !say.names[w.activity]) { plain(t[9]); return; }
+      $('ask').textContent = say.ask.replace('%', say.names[w.activity]);
+      var name = new Intl.DateTimeFormat(lang, { weekday: 'long' });
+      var days = (w.days || []).map(function (d) { var p = d.split('-'); return name.format(new Date(+p[0], p[1] - 1, +p[2])); });
+      var parts = (w.parts || []).map(function (p) { return say.parts[p]; }).filter(Boolean);
+      $('when').textContent = [w.any ? say.any : days.concat(parts).join(', '), w.town].filter(Boolean).join(' · ');
+      $('host').textContent = w.host || '';
+      show('card');
+    }).catch(function () { plain(t[9]); });
+  } else
   fetch(API, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) })
     .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
     .then(function (i) {
